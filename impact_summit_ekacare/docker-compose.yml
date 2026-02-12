@@ -1,0 +1,29 @@
+services:
+  vllm-cxr:
+    image: nvcr.io/nvidia/vllm:25.10-py3
+    container_name: vllm-cxr
+    ports:
+      - "8000:8000"
+    ipc: host
+    volumes:
+      # Use absolute path so the model is always found (override with .env if needed)
+      - /home/manasi/Desktop/impact_summit_ekacare/models/CXR:/models/NV-Reason-CXR-3B
+    command: >
+      python -m vllm.entrypoints.openai.api_server
+      --model /models/NV-Reason-CXR-3B
+      --port 8000
+      --dtype bfloat16
+      --gpu-memory-utilization 0.15
+      --max-model-len 8192
+      --max-num-seqs 1
+      --max-num-batched-tokens 8192
+      --block-size 16
+      --enforce-eager
+      --enable-log-requests false
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
